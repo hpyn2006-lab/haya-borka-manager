@@ -42,21 +42,37 @@ th{background:#f6f1e7;color:#66512a}
 `;
 
 const emptyOrder = {
-  sl:"",name:"",phone:"",address:"",design_code:"",color:"",
-  size:"52",quantity:1,product_price:0,courier_cost:0,
-  sale_total:0,unit_cost:0,order_date:new Date().toISOString().slice(0,10),
+  sl:"", name:"", phone:"", address:"",
+  district:"", thana:"", village:"",
+  design_code:"", color:"",
+  size:"52", quantity:1,
+  product_price:0, courier_cost:0,
+  sale_total:0, unit_cost:0,
+  order_date:new Date().toISOString().slice(0,10),
   notes:""
 };
 
 function parseOrder(raw){
   const get = (regex) => raw.match(regex)?.[1]?.trim() || "";
+
   const sl = get(/SL\s*[-:]\s*(\d+)/i);
-  const name = get(/nam(?:e)?\s*[-:]\s*(.+)/i);
-  const phone = get(/number\s*[-:]\s*([0-9+]+)/i);
-  const address = get(/add(?:ress)?\s*[-:]\s*(.+)/i);
-  const size = get(/size\s*[-:]\s*(\d+)/i);
-  const product = get(/\n\s*([A-Z0-9]+)\s*[-–]\s*([A-Za-z]+)\s+(\d+)\s*pc/i);
-  const totalLine = get(/Total\s*[-:]\s*(\d+)\s*\+\s*(\d+)\s*=\s*(\d+)/i);
+  const name = get(/^(?:নাম|name|nam)\s*[-:：]?\s*(.+)$/im);
+  const phone = get(/^(?:মোবাইল(?:\s*নাম্বার)?|mobile(?:\s*number)?|number)\s*[-:：]?\s*([0-9+]+)/im);
+
+  const district = get(/^জেলা\s*[-:：]?\s*(.+)$/im);
+  const thana = get(/^(?:থানা|উপজেলা)\s*[-:：]?\s*(.+)$/im);
+  const village = get(/^(?:গ্রাম|village)\s*[-:：]?\s*(.+)$/im);
+  const oldAddress = get(/^add(?:ress)?\s*[-:：]?\s*(.+)$/im);
+
+  const size = get(/^(?:সাইজ|size)\s*[-:：]?\s*(\d+)/im);
+
+  const product = raw.match(/^\s*([A-Z0-9]+)\s*[-–]\s*([A-Za-z]+)(?:\s+.*)?$/im);
+
+  const quantityMatch = raw.match(/(?:combo\s*\d+\s*[-–]\s*)?(\d+)\s*(?:set|pc|pcs)\b/i);
+
+  const totalMatch = raw.match(/Total\s*[-:]\s*(\d+)(?:\s*\+\s*(\d+)\s*=\s*(\d+))?/i);
+
+  const address = [district, thana, village].filter(Boolean).join(", ") || oldAddress;
 
   return {
     ...emptyOrder,
@@ -64,16 +80,18 @@ function parseOrder(raw){
     name,
     phone,
     address,
+    district,
+    thana,
+    village,
     size:size || "52",
-    design_code:product ? product.split("-")[0] : "",
-    color:product ? product.split("-")[1] : "",
-    quantity:product ? Number(product.match(/\d+/g).slice(-1)[0]) : 1,
-    product_price:totalLine ? Number(totalLine.split("+")[0]) : 0,
-    courier_cost:totalLine ? Number(totalLine.split("+")[1].split("=")[0]) : 0,
-    sale_total:totalLine ? Number(totalLine.split("=")[1]) : 0
+    design_code:product ? product[1] : "",
+    color:product ? product[2] : "",
+    quantity:quantityMatch ? Number(quantityMatch[1]) : 1,
+    product_price:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
+    courier_cost:totalMatch && totalMatch[2] ? Number(totalMatch[2]) : 0,
+    sale_total:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0
   };
 }
-
 function App(){
  const [session,setSession]=useState(null);
  const [loading,setLoading]=useState(true);
