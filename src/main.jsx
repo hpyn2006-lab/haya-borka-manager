@@ -317,9 +317,26 @@ if(ie)throw ie;
  }
 
  const delivered=orders.filter(o=>o.status==="delivered");
+ const returned=orders.filter(o=>o.status==="returned");
+
  const sales=delivered.reduce((s,o)=>s+Number(o.sale_total||0),0);
- const deliveredCost=delivered.reduce((s,o)=>s+Number(o.courier_cost||0)+Number(o.packaging_cost||0)+Number(o.other_cost||0),0);
- const cogs=delivered.reduce((s,o)=>s+items.filter(i=>i.order_id===o.id).reduce((a,i)=>a+Number(i.unit_cost||0)*Number(i.quantity||0),0),0);
+
+ const deliveredCost=delivered.reduce((s,o)=>
+  s+Number(o.courier_cost||0)+Number(o.packaging_cost||0)+Number(o.other_cost||0),0
+ );
+
+ const returnedCost=returned.reduce((s,o)=>
+  s+Number(o.courier_cost||0),0
+ );
+
+ const cogs=delivered.reduce((s,o)=>
+  s+items.filter(i=>i.order_id===o.id).reduce((a,i)=>
+   a+Number(i.unit_cost||0)*Number(i.quantity||0),0
+  ),0
+ );
+
+ const totalCost=deliveredCost+returnedCost;
+ const profit=sales-cogs-totalCost;
  const pendingItems=items.filter(i=>!i.is_procured);
  const grouped={};
  pendingItems.forEach(i=>{
@@ -420,10 +437,10 @@ if(ie)throw ie;
     <div className="cards">
      <div className="card"><small>Delivered Sales</small><div className="number">৳{sales.toLocaleString()}</div></div>
      <div className="card"><small>পণ্যের ক্রয়মূল্য</small><div className="number">৳{cogs.toLocaleString()}</div></div>
-     <div className="card"><small>কুরিয়ার ও অন্যান্য খরচ</small><div className="number">৳{deliveredCost.toLocaleString()}</div></div>
-     <div className="card"><small>আনুমানিক লাভ</small><div className="number">৳{(sales-cogs-deliveredCost).toLocaleString()}</div></div>
+     <div className="card"><small>Delivered ও Returned কুরিয়ার/অন্যান্য খরচ</small><div className="number">৳{totalCost.toLocaleString()}</div></div>
+     <div className="card"><small>মোট লাভ</small><div className="number">৳{profit.toLocaleString()}</div></div>
     </div>
-    <p className="muted">এটি প্রাথমিক হিসাব। Return ও অন্যান্য খরচের পূর্ণাঙ্গ হিসাব পরে যুক্ত হবে।</p>
+    <p className="muted">Delivered বিক্রয় থেকে পণ্যের ক্রয়মূল্য এবং Delivered ও Returned পার্সেলের খরচ বাদ দিয়ে লাভ হিসাব করা হয়েছে।</p>
    </>}
 
    {page==="Customers"&&<>
