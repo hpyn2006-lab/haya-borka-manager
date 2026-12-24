@@ -104,7 +104,33 @@ function parseOrder(raw){
 
   const address = [district, thana, village].filter(Boolean).join(", ") || oldAddress;
 
-  const items = [];
+    const items = [];
+
+  const productLine = raw.match(
+    /^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(.*)$/im
+  );
+
+    const borkaDetails = productLine
+    ? productLine[3].split("+")[0]
+    : "";
+
+  const borkaQtyMatch = borkaDetails.match(
+    /(\d+)\s*(?:pcs?|পিস)/i
+  );
+
+  const borkaQty = isCombo
+    ? comboQty
+    : (borkaQtyMatch ? Number(borkaQtyMatch[1]) : 1);
+
+  const hasHijab = /(?:hijab|হিজাব)/i.test(raw);
+
+  const hijabQtyMatch = raw.match(
+    /(?:hijab|হিজাব)\s*[-:：]?\s*(\d+)\s*(?:pcs?|পিস)?/i
+  );
+
+  const hijabQty = hijabQtyMatch
+    ? Number(hijabQtyMatch[1])
+    : borkaQty;
 
   if(isCombo){
     items.push(
@@ -120,9 +146,20 @@ function parseOrder(raw){
       design_code:code,
       color:color,
       size:size || "52",
-      quantity:quantityMatch ? Number(quantityMatch[1]) : 1
+      quantity:borkaQty
     });
+
+    if(hasHijab){
+      items.push({
+        product_type:"hijab",
+        design_code:"Hijab",
+        color:hijabColor,
+        size:"",
+        quantity:hijabQty
+      });
+    }
   }
+
   const finalItems = items.map(item => ({
     ...item,
     unit_cost:0,
@@ -141,7 +178,7 @@ function parseOrder(raw){
     size:size || "52",
     design_code:code,
     color,
-    quantity:isCombo ? comboQty : (quantityMatch ? Number(quantityMatch[1]) : 1),
+    quantity:borkaQty,
     product_price:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
     courier_cost:totalMatch && totalMatch[2] ? Number(totalMatch[2]) : 0,
     sale_total:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
