@@ -149,16 +149,6 @@ function parseOrder(raw){
   };
 }
   
-
-    
-    design_code:product ? product[1] : "",
-    color:product ? product[2] : "",
-    quantity:quantityMatch ? Number(quantityMatch[1]) : 1,
-    product_price:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
-    courier_cost:totalMatch && totalMatch[2] ? Number(totalMatch[2]) : 0,
-    sale_total:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0
-  };
-}
 function App(){
  const [session,setSession]=useState(null);
  const [loading,setLoading]=useState(true);
