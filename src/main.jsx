@@ -57,7 +57,7 @@ function parseOrder(raw){
 
   const sl = get(/SL\s*[-:]\s*(\d+)/i);
   const name = get(/^(?:নাম|name|nam)\s*[-:：]?\s*(.+)$/im);
-  const phone = get(/^(?:মোবাইল(?:\s*নাম্বার)?|mobile(?:\s*number)?|number)\s*[-:：]?\s*([0-9০-৯+]+)/im);
+  const phone = get(/^(?:মোবাইল(?:\s*নাম্বার)?|নাম্বার|নম্বর|mobile(?:\s*number)?|number)\s*[-:：]?\s*([0-9০-৯+]+)/im);
 
   const district = get(/^জেলা\s*[-:：]?\s*(.+)$/im);
   const thana = get(/^(?:থানা|উপজেলা)\s*[-:：]?\s*(.+)$/im);
