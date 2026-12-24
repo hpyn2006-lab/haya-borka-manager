@@ -52,7 +52,6 @@ th{background:#f6f1e7;color:#66512a}
   items:[],
   notes:""
 };
-};
 
 
 function parseOrder(raw){
