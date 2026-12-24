@@ -123,7 +123,31 @@ function parseOrder(raw){
       quantity:quantityMatch ? Number(quantityMatch[1]) : 1
     });
   }
+  const finalItems = items.map(item => ({
+    ...item,
+    unit_cost:0,
+    line_sale_amount:0
+  }));
 
+  return {
+    ...emptyOrder,
+    sl,
+    name,
+    phone,
+    address,
+    district,
+    thana,
+    village,
+    size:size || "52",
+    design_code:code,
+    color,
+    quantity:isCombo ? comboQty : (quantityMatch ? Number(quantityMatch[1]) : 1),
+    product_price:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
+    courier_cost:totalMatch && totalMatch[2] ? Number(totalMatch[2]) : 0,
+    sale_total:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
+    items:finalItems
+  };
+}
   return {
     ...emptyOrder,
     sl,
