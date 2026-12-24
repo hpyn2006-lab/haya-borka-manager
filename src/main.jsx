@@ -49,8 +49,10 @@ const emptyOrder = {
   product_price:0, courier_cost:0,
   sale_total:0, unit_cost:0,
   order_date:new Date().toISOString().slice(0,10),
+  items:[]
   notes:""
 };
+
 
 function parseOrder(raw){
   const get = (regex) => raw.match(regex)?.[1]?.trim() || "";
@@ -62,19 +64,86 @@ function parseOrder(raw){
   const district = get(/^জেলা\s*[-:：]?\s*(.+)$/im);
   const thana = get(/^(?:থানা|উপজেলা)\s*[-:：]?\s*(.+)$/im);
   const village = get(/^(?:গ্রাম|village)\s*[-:：]?\s*(.+)$/im);
-  const oldAddress = get(/^add(?:ress)?\s*[-:：]?\s*(.+)$/im);
+  const oldAddress = get(/^(?:add(?:ress)?|ঠিকানা)\s*[-:：]?\s*(.+)$/im);
 
   const size = get(/^(?:সাইজ|size)\s*[-:：]?\s*(\d+)/im);
 
   const product = raw.match(/^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(?:[ \t]+.*)?$/m);
 
-  const quantityMatch = raw.match(/(?:combo\s*\d+\s*[-–]\s*)?(\d+)\s*(?:set|pc|pcs)\b/i);
+  const comboMatch = raw.match(/combo\s*\d+\s*[-–]\s*(\d+)\s*set/i);
+  const quantityMatch = raw.match(/(\d+)\s*(?:set|pc|pcs)\b/i);
+
+  const comboQty = comboMatch ? Number(comboMatch[1]) : 0;
+  const isCombo = comboQty > 0;
 
   const totalMatch = raw.match(/Total\s*[-:]\s*(\d+)(?:\s*\+\s*(\d+)\s*=\s*(\d+))?/i);
 
+  const code = product ? product[1] : "";
+  const color = product ? product[2].toLowerCase() : "";
+
+  const explicitHijabColor = raw.match(
+    /(?:hijab|হিজাব)\s*[-:：]?\s*(black|cream|golden|কালো|ক্রিম|গোল্ডেন)/i
+  );
+
+  const hijabColorMap = {
+    black:"Black",
+    কালো:"Black",
+    cream:"Cream",
+    ক্রিম:"Cream",
+    golden:"Golden",
+    গোল্ডেন:"Golden"
+  };
+
+  const defaultHijabColor =
+    code.toUpperCase() === "B" ? "Golden" :
+    code.toUpperCase() === "A" ? "Cream" : "";
+
+  const hijabColor = explicitHijabColor
+    ? hijabColorMap[explicitHijabColor[1].toLowerCase()]
+    : defaultHijabColor;
+
   const address = [district, thana, village].filter(Boolean).join(", ") || oldAddress;
 
+  const items = [];
+
+  if(isCombo){
+    items.push(
+      {product_type:"borka", design_code:code, color:color, size:size || "52", quantity:comboQty},
+      {product_type:"hijab", design_code:"Hijab", color:hijabColor, size:"", quantity:comboQty},
+      {product_type:"other", design_code:"Nikab", color:"", size:"", quantity:comboQty},
+      {product_type:"other", design_code:"Sunglass", color:"", size:"", quantity:comboQty},
+      {product_type:"other", design_code:"Mask", color:"", size:"", quantity:comboQty}
+    );
+  } else {
+    items.push({
+      product_type:"borka",
+      design_code:code,
+      color:color,
+      size:size || "52",
+      quantity:quantityMatch ? Number(quantityMatch[1]) : 1
+    });
+  }
+
   return {
+    ...emptyOrder,
+    sl,
+    name,
+    phone,
+    address,
+    district,
+    thana,
+    village,
+    size:size || "52",
+    design_code:code,
+    color,
+    quantity:isCombo ? comboQty : (quantityMatch ? Number(quantityMatch[1]) : 1),
+    product_price:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
+    courier_cost:totalMatch && totalMatch[2] ? Number(totalMatch[2]) : 0,
+    sale_total:totalMatch ? Number(totalMatch[3] || totalMatch[1]) : 0,
+    items
+  };
+}
+
     ...emptyOrder,
     sl,
     name,
@@ -177,18 +246,31 @@ if(ce)throw ce;
    }).select().single();
    if(oe)throw oe;
 
-   const {error:ie}=await supabase.from("order_items").insert({
-    order_id:order.id,
-    product_type:"borka",
-    design_code:form.design_code,
-    color:form.color,
-    size:form.size,
-    quantity:Number(form.quantity)||1,
-    unit_cost:Number(form.unit_cost)||0,
-    line_sale_amount:Number(form.product_price)||0,
-    is_procured:false
-   });
-   if(ie)throw ie;
+   
+const itemsToSave = (form.items || [{
+  product_type:"borka",
+  design_code:form.design_code,
+  color:form.color,
+  size:form.size,
+  quantity:Number(form.quantity)||1
+}]).map(item => ({
+  order_id:order.id,
+  product_type:item.product_type,
+  design_code:item.design_code,
+  color:item.color,
+  size:item.size,
+  quantity:Number(item.quantity)||1,
+  unit_cost:Number(form.unit_cost)||0,
+  line_sale_amount:0,
+  is_procured:false
+}));
+
+if(itemsToSave.length){
+  itemsToSave[0].line_sale_amount = Number(form.product_price)||0;
+}
+
+const {error:ie}=await supabase.from("order_items").insert(itemsToSave);
+if(ie)throw ie;
 
    alert("অর্ডার সফলভাবে সেভ হয়েছে।");
    setRaw("");setForm(emptyOrder);setParsed(false);
