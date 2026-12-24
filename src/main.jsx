@@ -41,7 +41,7 @@ th{background:#f6f1e7;color:#66512a}
 @media(max-width:650px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:8px;gap:5px}.nav{white-space:nowrap;width:auto;margin:0;padding:10px}.main{padding:13px}.header{padding:14px}}
 `;
 
-const emptyOrder = {
+ const emptyOrder = {
   sl:"", name:"", phone:"", address:"",
   district:"", thana:"", village:"",
   design_code:"", color:"",
@@ -49,8 +49,9 @@ const emptyOrder = {
   product_price:0, courier_cost:0,
   sale_total:0, unit_cost:0,
   order_date:new Date().toISOString().slice(0,10),
-  items:[]
+  items:[],
   notes:""
+};
 };
 
 
