@@ -144,15 +144,7 @@ function parseOrder(raw){
   };
 }
 
-    ...emptyOrder,
-    sl,
-    name,
-    phone,
-    address,
-    district,
-    thana,
-    village,
-    size:size || "52",
+    
     design_code:product ? product[1] : "",
     color:product ? product[2] : "",
     quantity:quantityMatch ? Number(quantityMatch[1]) : 1,
