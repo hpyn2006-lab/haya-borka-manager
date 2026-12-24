@@ -66,7 +66,7 @@ function parseOrder(raw){
 
   const size = get(/^(?:সাইজ|size)\s*[-:：]?\s*(\d+)/im);
 
-  const product = raw.match(/^\s*([A-Z0-9]+)\s*[-–]\s*([A-Za-z]+)(?:\s+.*)?$/m);
+  const product = raw.match(/^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(?:[ \t]+.*)?$/m);
 
   const quantityMatch = raw.match(/(?:combo\s*\d+\s*[-–]\s*)?(\d+)\s*(?:set|pc|pcs)\b/i);
 
