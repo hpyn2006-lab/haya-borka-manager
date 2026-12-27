@@ -693,6 +693,7 @@ async function sendBulkToSteadfast(){
 
   }catch(err){
     setError(err.message||"Bulk Send করা যায়নি।");
+    alert("সমস্যা: "+(err.message||"Unknown error"));
   }
 
   setSending(false);
