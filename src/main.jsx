@@ -699,7 +699,60 @@ async function sendBulkToSteadfast(){
 
   setSending(false);
 }
+async function deleteSelectedOrders(){
+  if(selectedDeleteOrders.length===0){
+    alert("আগে অর্ডার নির্বাচন করো।");
+    return;
+  }
 
+  const confirmed=window.confirm(
+    "নির্বাচিত "+selectedDeleteOrders.length+
+    "টি অর্ডার ও সংশ্লিষ্ট পণ্যের তথ্য স্থায়ীভাবে ডিলিট করতে চাও?"
+  );
+
+  if(!confirmed)return;
+
+  setBusy(true);
+  setError("");
+
+  try{
+    const selected=orders.filter(o=>
+      selectedDeleteOrders.includes(o.id)&&
+      ["pending","sent"].includes(o.status)
+    );
+
+    if(selected.length===0){
+      throw new Error("ডিলিট করার মতো অর্ডার পাওয়া যায়নি।");
+    }
+
+    const ids=selected.map(o=>o.id);
+
+    const {error:itemError}=await supabase
+      .from("order_items")
+      .delete()
+      .in("order_id",ids);
+
+    if(itemError)throw itemError;
+
+    const {error:orderError}=await supabase
+      .from("orders")
+      .delete()
+      .in("id",ids);
+
+    if(orderError)throw orderError;
+
+    setSelectedDeleteOrders([]);
+    await loadData();
+
+    alert(ids.length+"টি অর্ডার ডিলিট হয়েছে।");
+
+  }catch(err){
+    setError(err.message||"অর্ডার ডিলিট করা যায়নি।");
+    alert(err.message||"অর্ডার ডিলিট করা যায়নি।");
+  }finally{
+    setBusy(false);
+  }
+}
 
  async function markBought(id){
   const {error}=await supabase.from("order_items").update({is_procured:true}).eq("id",id);
