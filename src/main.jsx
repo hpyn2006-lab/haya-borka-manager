@@ -1224,21 +1224,74 @@ const topProducts=Object.values(productMap)
    </>}
 
    
+
 {page==="Orders"&&<>
   <h2>নতুন অর্ডার — কুরিয়ারে পাঠানোর অপেক্ষায়</h2>
+
+  <div className="panel">
+    <div style={{display:"flex",gap:"10px",alignItems:"center",flexWrap:"wrap"}}>
+      <button
+        className="btn"
+        onClick={sendBulkToSteadfast}
+        disabled={sending||selectedOrders.length===0}
+      >
+        {sending?"পাঠানো হচ্ছে...":"Steadfast-এ পাঠাও ("+selectedOrders.length+")"}
+      </button>
+
+      <button
+        className="btn dark"
+        onClick={()=>setSelectedOrders([])}
+      >
+        নির্বাচন বাতিল
+      </button>
+    </div>
+  </div>
+
   <div className="panel tablewrap">
    <table>
     <thead>
      <tr>
+      <th>
+       <input
+        type="checkbox"
+        style={{width:"18px"}}
+        checked={
+          orders.filter(o=>o.status==="pending").length>0 &&
+          orders.filter(o=>o.status==="pending").every(o=>selectedOrders.includes(o.id))
+        }
+        onChange={e=>
+          setSelectedOrders(
+            e.target.checked
+              ? orders.filter(o=>o.status==="pending").map(o=>o.id)
+              : []
+          )
+        }
+       />
+      </th>
       <th>Order</th>
       <th>তারিখ</th>
       <th>বিক্রয়</th>
       <th>Status</th>
      </tr>
     </thead>
+
     <tbody>
      {orders.filter(o=>o.status==="pending").map(o=>
       <tr key={o.id}>
+       <td>
+        <input
+         type="checkbox"
+         style={{width:"18px"}}
+         checked={selectedOrders.includes(o.id)}
+         onChange={e=>
+          setSelectedOrders(prev=>
+            e.target.checked
+              ? [...prev,o.id]
+              : prev.filter(id=>id!==o.id)
+          )
+         }
+        />
+       </td>
        <td>{o.order_number}</td>
        <td>{o.order_date}</td>
        <td>৳{o.sale_total}</td>
@@ -1247,11 +1300,13 @@ const topProducts=Object.values(productMap)
      )}
     </tbody>
    </table>
+
    {orders.filter(o=>o.status==="pending").length===0&&
     <p>নতুন কোনো অর্ডার নেই।</p>
    }
   </div>
 </>}
+
 
 {page==="Steadfast"&&<>
   <h2>Steadfast — কুরিয়ারে পাঠানো পার্সেল</h2>
