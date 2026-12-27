@@ -376,6 +376,8 @@ function App(){
  const [password,setPassword]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+  const [selectedOrders,setSelectedOrders]=useState([]);
+const [sending,setSending]=useState(false);
  const [page,setPage]=useState("Dashboard");
   const [dateFilter,setDateFilter]=useState("today");
 const [customStart,setCustomStart]=useState("");
