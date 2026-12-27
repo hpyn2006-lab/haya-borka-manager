@@ -565,6 +565,7 @@ async function updateStatus(id,status){
 }
 
 async function sendBulkToSteadfast(){
+  alert("Button Click কাজ করছে");
   if(selectedOrders.length===0){
     alert("আগে অর্ডার নির্বাচন করো।");
     return;
