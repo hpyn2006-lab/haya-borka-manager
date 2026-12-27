@@ -308,10 +308,33 @@ if(ie)throw ie;
  }
 
  async function updateStatus(id,status){
-  const {error}=await supabase.from("orders").update({status}).eq("id",id);
+  const updateData={
+    status,
+    shipped_at:null,
+    delivered_at:null,
+    returned_at:null
+  };
+
+  if(status==="sent"){
+    updateData.shipped_at=new Date().toISOString();
+  }
+
+  if(status==="delivered"){
+    updateData.delivered_at=new Date().toISOString();
+  }
+
+  if(status==="returned"){
+    updateData.returned_at=new Date().toISOString();
+  }
+
+  const {error}=await supabase
+    .from("orders")
+    .update(updateData)
+    .eq("id",id);
+
   if(error)setError(error.message);
   else loadData();
- }
+}
 
  async function markBought(id){
   const {error}=await supabase.from("order_items").update({is_procured:true}).eq("id",id);
