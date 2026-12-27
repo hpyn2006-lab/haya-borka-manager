@@ -525,24 +525,32 @@ if(ie)throw ie;
   setBusy(false);
  }
 
- async function updateStatus(id,status){
+ 
+async function updateStatus(id,status){
+  const currentOrder=orders.find(o=>o.id===id);
+
   const updateData={
     status,
-    shipped_at:null,
-    delivered_at:null,
-    returned_at:null
+    shipped_at:currentOrder?.shipped_at||null,
+    delivered_at:currentOrder?.delivered_at||null,
+    returned_at:currentOrder?.returned_at||null
   };
 
-  if(status==="sent"){
-    updateData.shipped_at=new Date().toISOString();
+  const now=new Date().toISOString();
+
+  if(status==="sent"&&!updateData.shipped_at){
+    updateData.shipped_at=now;
   }
 
-  if(status==="delivered"){
-    updateData.delivered_at=new Date().toISOString();
+  if(status==="delivered"&&!updateData.delivered_at){
+    updateData.delivered_at=now;
   }
 
-  if(status==="returned"){
-    updateData.returned_at=new Date().toISOString();
+  if(
+    (status==="pending_return"||status==="return_received")
+    &&!updateData.returned_at
+  ){
+    updateData.returned_at=now;
   }
 
   const {error}=await supabase
@@ -551,8 +559,9 @@ if(ie)throw ie;
     .eq("id",id);
 
   if(error)setError(error.message);
-  else loadData();
+  else await loadData();
 }
+
 
  async function markBought(id){
   const {error}=await supabase.from("order_items").update({is_procured:true}).eq("id",id);
