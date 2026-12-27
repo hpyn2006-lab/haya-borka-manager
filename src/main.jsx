@@ -685,6 +685,37 @@ const monthlyMax=Math.max(
   1,
   ...monthlyChartData.map(d=>d.sales)
 );
+  // Top Selling Products
+const productMap={};
+
+dashboardDelivered.forEach(o=>{
+  items
+    .filter(i=>i.order_id===o.id)
+    .forEach(i=>{
+      const key=[
+        i.product_type,
+        i.design_code,
+        i.color,
+        i.size
+      ].join("|");
+
+      if(!productMap[key]){
+        productMap[key]={
+          type:i.product_type,
+          name:i.design_code,
+          color:i.color,
+          size:i.size,
+          quantity:0
+        };
+      }
+
+      productMap[key].quantity+=Number(i.quantity||0);
+    });
+});
+
+const topProducts=Object.values(productMap)
+  .sort((a,b)=>b.quantity-a.quantity)
+  .slice(0,5);
   if(loading)return <><style>{css}</style><div className="main">লোড হচ্ছে...</div></>;
 
  if(!session)return <><style>{css}</style><div className="login">
@@ -861,7 +892,37 @@ const monthlyMax=Math.max(
    </div>
   </div>
 
-  {/* RECENT ORDERS */}
+   {/* TOP PRODUCTS */}
+  <div className="chart-panel" style={{marginTop:15}}>
+   <h3>🏆 Top Products — সবচেয়ে বেশি বিক্রি</h3>
+
+   {topProducts.length===0?
+    <p className="muted">এখনো কোনো Delivered পণ্য বিক্রি হয়নি।</p>:
+    <div className="tablewrap">
+     <table>
+      <thead>
+       <tr>
+        <th>ডিজাইন</th>
+        <th>কালার</th>
+        <th>সাইজ</th>
+        <th>বিক্রি</th>
+       </tr>
+      </thead>
+      <tbody>
+       {topProducts.map((p,i)=>
+        <tr key={i}>
+         <td>{p.name}</td>
+         <td>{p.color||"-"}</td>
+         <td>{p.size||"-"}</td>
+         <td>{p.quantity} পিস</td>
+        </tr>
+       )}
+      </tbody>
+     </table>
+    </div>
+   }
+  </div>
+   {/* RECENT ORDERS */}
   <div className="chart-panel" style={{marginTop:15}}>
    <h3>Recent Orders</h3>
    <div className="tablewrap">
