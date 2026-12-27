@@ -1120,6 +1120,130 @@ const topProducts=Object.values(productMap)
   </div>
 </>}
 
+{page==="Steadfast"&&<>
+  <h2>Steadfast — কুরিয়ারে পাঠানো পার্সেল</h2>
+  <div className="panel tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>তারিখ</th>
+      <th>বিক্রয়</th>
+      <th>Tracking ID</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+    <tbody>
+     {orders.filter(o=>o.status==="sent").map(o=>
+      <tr key={o.id}>
+       <td>{o.order_number}</td>
+       <td>{o.order_date}</td>
+       <td>৳{o.sale_total}</td>
+       <td>{o.courier_tracking_id||"অপেক্ষমাণ"}</td>
+       <td>কুরিয়ারে আছে</td>
+      </tr>
+     )}
+    </tbody>
+   </table>
+   {orders.filter(o=>o.status==="sent").length===0&&
+    <p>Steadfast-এ পাঠানো কোনো পার্সেল নেই।</p>
+   }
+  </div>
+</>}
+
+{page==="Delivery"&&<>
+  <h2>Delivery — সফলভাবে ডেলিভারি হয়েছে</h2>
+  <div className="panel tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>অর্ডারের তারিখ</th>
+      <th>ডেলিভারির তারিখ</th>
+      <th>বিক্রয়</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+    <tbody>
+     {orders.filter(o=>o.status==="delivered").map(o=>
+      <tr key={o.id}>
+       <td>{o.order_number}</td>
+       <td>{o.order_date}</td>
+       <td>{o.delivered_at?new Date(o.delivered_at).toLocaleDateString("bn-BD"):"-"}</td>
+       <td>৳{o.sale_total}</td>
+       <td>Delivered</td>
+      </tr>
+     )}
+    </tbody>
+   </table>
+   {orders.filter(o=>o.status==="delivered").length===0&&
+    <p>এখনো কোনো পার্সেল ডেলিভারি হয়নি।</p>
+   }
+  </div>
+</>}
+
+{page==="Pending Return"&&<>
+  <h2>Pending Return — ফেরত আসছে</h2>
+  <div className="panel tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>অর্ডারের তারিখ</th>
+      <th>রিটার্নের তারিখ</th>
+      <th>বিক্রয়</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+    <tbody>
+     {orders.filter(o=>o.status==="pending_return").map(o=>
+      <tr key={o.id}>
+       <td>{o.order_number}</td>
+       <td>{o.order_date}</td>
+       <td>{o.returned_at?new Date(o.returned_at).toLocaleDateString("bn-BD"):"-"}</td>
+       <td>৳{o.sale_total}</td>
+       <td>ফেরত আসছে</td>
+      </tr>
+     )}
+    </tbody>
+   </table>
+   {orders.filter(o=>o.status==="pending_return").length===0&&
+    <p>কোনো Pending Return পার্সেল নেই।</p>
+   }
+  </div>
+</>}
+
+{page==="Return"&&<>
+  <h2>Return — হাতে পাওয়া রিটার্ন পার্সেল</h2>
+  <div className="panel tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>অর্ডারের তারিখ</th>
+      <th>রিটার্নের তারিখ</th>
+      <th>বিক্রয়</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+    <tbody>
+     {orders.filter(o=>o.status==="return_received").map(o=>
+      <tr key={o.id}>
+       <td>{o.order_number}</td>
+       <td>{o.order_date}</td>
+       <td>{o.returned_at?new Date(o.returned_at).toLocaleDateString("bn-BD"):"-"}</td>
+       <td>৳{o.sale_total}</td>
+       <td>পার্সেল হাতে পাওয়া গেছে</td>
+      </tr>
+     )}
+    </tbody>
+   </table>
+   {orders.filter(o=>o.status==="return_received").length===0&&
+    <p>এখনো কোনো রিটার্ন পার্সেল হাতে পাওয়া যায়নি।</p>
+   }
+  </div>
+</>}
+
 
    {page==="Factory Purchase"&&<>
     <h2>Factory Purchase List</h2>
