@@ -620,7 +620,63 @@ const dashboardReturnedCost=dashboardReturned.reduce((s,o)=>
 );
 
 const dashboardProfit=dashboardSales-dashboardCogs-dashboardDeliveredCost-dashboardReturnedCost;
- if(loading)return <><style>{css}</style><div className="main">লোড হচ্ছে...</div></>;
+ 
+// Daily Sales & Profit Chart Data
+const dailyMap={};
+
+dashboardDelivered.forEach(o=>{
+  const key=dateKey(o.delivered_at);
+  if(!key)return;
+
+  if(!dailyMap[key]){
+    dailyMap[key]={sales:0,profit:0};
+  }
+
+  const orderSales=Number(o.sale_total||0);
+  const orderCogs=items
+    .filter(i=>i.order_id===o.id)
+    .reduce((sum,i)=>sum+Number(i.unit_cost||0)*Number(i.quantity||0),0);
+
+  const orderCost=Number(o.courier_cost||0)+
+    Number(o.packaging_cost||0)+Number(o.other_cost||0);
+
+  dailyMap[key].sales+=orderSales;
+  dailyMap[key].profit+=orderSales-orderCogs-orderCost;
+});
+
+const dailyChartData=Object.entries(dailyMap)
+  .sort((a,b)=>a[0].localeCompare(b[0]))
+  .slice(-7)
+  .map(([date,data])=>({
+    date,
+    label:new Date(date+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"short"}),
+    sales:data.sales,
+    profit:data.profit
+  }));
+
+// Last 6 Months Sales Chart Data
+const monthlyChartData=[];
+
+for(let i=5;i>=0;i--){
+  const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+  const key=dateKey(d);
+  const nextKey=dateKey(new Date(d.getFullYear(),d.getMonth()+1,1));
+
+  const monthSales=orders
+    .filter(o=>{
+      const deliveryDate=dateKey(o.delivered_at);
+      return o.status==="delivered" &&
+        deliveryDate>=key && deliveryDate<nextKey;
+    })
+    .reduce((sum,o)=>sum+Number(o.sale_total||0),0);
+
+  monthlyChartData.push({
+    label:d.toLocaleDateString("bn-BD",{month:"short"}),
+    sales:monthSales
+  });
+}
+
+  if(loading)return <><style>{css}</style><div className="main">লোড হচ্ছে...</div></>;
 
  if(!session)return <><style>{css}</style><div className="login">
   <h2>Haya Borka Manager</h2>
