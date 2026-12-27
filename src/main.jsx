@@ -988,6 +988,55 @@ const topProducts=Object.values(productMap)
 
     {parsed&&<form className="panel" onSubmit={saveOrder}>
      <h3>অর্ডার যাচাই ও সংশোধন</h3>
+      {form.phone&&(()=>{
+ const cleanPhone=value=>{
+  let p=String(value||"").replace(/\D/g,"");
+  if(p.startsWith("880"))p="0"+p.slice(3);
+  return p;
+ };
+
+ const matchedCustomers=customers.filter(c=>
+  cleanPhone(c.phone)===cleanPhone(form.phone)
+ );
+
+ const customerIds=matchedCustomers.map(c=>c.id);
+
+ const duplicateOrders=orders.filter(o=>
+  customerIds.includes(o.customer_id)
+ );
+
+ return duplicateOrders.length>0&&(
+  <div style={{
+   background:"#ffe1e1",
+   border:"2px solid #d93030",
+   color:"#a00000",
+   padding:14,
+   borderRadius:10,
+   marginBottom:15
+  }}>
+   <h3 style={{color:"#b00000",margin:"0 0 10px"}}>
+    ⚠️ সতর্কতা! এই কাস্টমারের আগের অর্ডার আছে
+   </h3>
+
+   <p>একই ফোন নম্বরে {duplicateOrders.length}টি অর্ডার পাওয়া গেছে।</p>
+
+   {duplicateOrders.map(o=>(
+    <div key={o.id} style={{
+     padding:"8px 0",
+     borderTop:"1px solid #e9aaaa"
+    }}>
+     <strong>{o.order_number}</strong>
+     {" — "}
+     {o.status}
+     <br/>
+     <small>{o.order_date}</small>
+    </div>
+   ))}
+
+   <strong>নতুন অর্ডারটি Save করার আগে আগের অর্ডারগুলো যাচাই করো।</strong>
+  </div>
+ );
+})()}
      <div className="formgrid">
       {[
        ["sl","SL নম্বর"],
