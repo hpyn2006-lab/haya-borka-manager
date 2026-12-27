@@ -628,7 +628,7 @@ async function sendBulkToSteadfast(){
         cod_amount:Number(order.sale_total)||0
       };
     });
-
+    alert("Steadfast API কল করার প্রস্তুতি নিচ্ছে");
     const {data:result,error:apiError}=await supabase.functions.invoke(
       "swift-processor",
       {body:{data}}
