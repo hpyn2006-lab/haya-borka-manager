@@ -39,6 +39,189 @@ th,td{padding:10px;border-bottom:1px solid #eee6d8;text-align:left;font-size:13p
 th{background:#f6f1e7;color:#66512a}
 .login{max-width:390px;margin:12vh auto;padding:25px;background:white;border-radius:14px}
 @media(max-width:650px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:8px;gap:5px}.nav{white-space:nowrap;width:auto;margin:0;padding:10px}.main{padding:13px}.header{padding:14px}}
+
+/* ===== HAYA BORKA PREMIUM DASHBOARD ===== */
+
+.dashboard{
+  background:#0d0c0a;
+  color:#fff8e8;
+  padding:18px;
+  border-radius:16px;
+  min-height:100vh;
+}
+
+.dashboard h2,
+.dashboard h3{
+  color:#f5d17a;
+}
+
+.dashboard-banner{
+  background:linear-gradient(110deg,#17130d,#332713,#100e0b);
+  border:1px solid #80632d;
+  border-radius:13px;
+  padding:22px;
+  margin-bottom:18px;
+}
+
+.dashboard-banner h2{
+  font-size:27px;
+  margin:0 0 7px;
+  color:#f3d17e;
+}
+
+.dashboard-banner p{
+  color:#e5d8bd;
+  margin:0;
+  font-size:13px;
+}
+
+.dashboard .panel,
+.dashboard .card{
+  background:linear-gradient(145deg,#191714,#0f0e0c);
+  border:1px solid #554326;
+  border-radius:13px;
+  color:#fff8e8;
+  box-shadow:0 4px 15px #0005;
+}
+
+.dashboard .card{
+  padding:17px;
+  min-height:95px;
+}
+
+.dashboard .card small{
+  color:#e8d8b5;
+  font-size:12px;
+}
+
+.dashboard .number{
+  color:#f2c75f;
+  font-size:24px;
+}
+
+.dashboard .cards{
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+
+.dashboard .field label{
+  color:#ead9b8;
+}
+
+.dashboard input,
+.dashboard select{
+  background:#211e18;
+  color:#fff3d5;
+  border:1px solid #725b30;
+}
+
+.dashboard .chart-grid{
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  gap:14px;
+}
+
+.dashboard .chart-panel{
+  background:#15130f;
+  border:1px solid #574528;
+  border-radius:13px;
+  padding:17px;
+  min-width:0;
+}
+
+.dashboard .chart-panel h3{
+  margin:0 0 15px;
+  font-size:16px;
+}
+
+.dashboard .summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+  margin-top:15px;
+}
+
+.dashboard .summary-item{
+  background:#171511;
+  border:1px solid #574528;
+  border-radius:12px;
+  padding:15px;
+}
+
+.dashboard .summary-item small{
+  color:#e7d7b5;
+}
+
+.dashboard .summary-item strong{
+  display:block;
+  color:#f4ce70;
+  font-size:19px;
+  margin-top:9px;
+}
+
+.dashboard .profit-highlight{
+  background:linear-gradient(120deg,#e8bd54,#ffe5a0);
+  color:#17120a;
+  border-radius:12px;
+  padding:16px;
+}
+
+.dashboard .profit-highlight strong{
+  color:#17120a;
+  font-size:24px;
+}
+
+.dashboard .bottom-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:15px;
+}
+
+.dashboard table{
+  min-width:500px;
+}
+
+.dashboard th{
+  background:#28231a;
+  color:#f3d17e;
+}
+
+.dashboard td{
+  color:#f5ead5;
+  border-bottom:1px solid #393126;
+}
+
+@media(max-width:750px){
+  .dashboard{
+    padding:12px;
+    border-radius:0;
+  }
+
+  .dashboard .chart-grid,
+  .dashboard .bottom-grid{
+    grid-template-columns:1fr;
+  }
+
+  .dashboard .dashboard-banner h2{
+    font-size:22px;
+  }
+
+  .dashboard .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+
+  .dashboard .card{
+    padding:12px;
+    min-width:0;
+  }
+
+  .dashboard .number{
+    font-size:20px;
+  }
+}
+
 `;
 
  const emptyOrder = {
