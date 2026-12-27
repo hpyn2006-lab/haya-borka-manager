@@ -444,10 +444,10 @@ if(customerError)throw customerError;
 const cleanPhone=value=>{
   let p=String(value||"").replace(/\D/g,"");
 
-  if(p.startsWith("00880"))p="0"+p.slice(5);
-  else if(p.startsWith("880"))p="0"+p.slice(3);
+ if(p.startsWith("00880"))p="0"+p.slice(5);
+else if(p.startsWith("880"))p="0"+p.slice(3);
 
-  return p;
+return p;
 };
 
 let customer=allCustomers.find(
