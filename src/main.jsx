@@ -564,6 +564,137 @@ async function updateStatus(id,status){
   else await loadData();
 }
 
+async function sendBulkToSteadfast(){
+  if(selectedOrders.length===0){
+    alert("আগে অর্ডার নির্বাচন করো।");
+    return;
+  }
+
+  if(selectedOrders.length>500){
+    alert("একবারে সর্বোচ্চ ৫০০টি অর্ডার পাঠানো যাবে।");
+    return;
+  }
+
+  setSending(true);
+  setError("");
+
+  try{
+    const selected=orders.filter(o=>
+      selectedOrders.includes(o.id)&&o.status==="pending"
+    );
+
+    if(selected.length===0){
+      throw new Error("পাঠানোর মতো নতুন অর্ডার পাওয়া যায়নি।");
+    }
+
+    const data=selected.map(order=>{
+      const customer=customers.find(
+        c=>c.id===order.customer_id
+      );
+
+      if(!customer){
+        throw new Error(
+          "কাস্টমারের তথ্য পাওয়া যায়নি: "+order.order_number
+        );
+      }
+
+      let phone=String(customer.phone||"").replace(/\D/g,"");
+
+      if(phone.startsWith("00880")) phone="0"+phone.slice(5);
+      else if(phone.startsWith("880")) phone="0"+phone.slice(3);
+
+      const address=[
+        customer.address,
+        customer.village,
+        customer.thana,
+        customer.district
+      ].filter(Boolean);
+
+      const uniqueAddress=[...new Set(address)];
+
+      if(!customer.name||!/^01\d{9}$/.test(phone)||uniqueAddress.length===0){
+        throw new Error(
+          "নাম, সঠিক ১১ ডিজিটের ফোন বা ঠিকানা পরীক্ষা করো: "+
+          order.order_number
+        );
+      }
+
+      return {
+        invoice:order.order_number,
+        recipient_name:customer.name,
+        recipient_phone:phone,
+        recipient_address:uniqueAddress.join(", ").slice(0,490),
+        cod_amount:Number(order.sale_total)||0
+      };
+    });
+
+    const {data:result,error:apiError}=await supabase.functions.invoke(
+      "swift-processor",
+      {body:{data}}
+    );
+
+    if(apiError) throw apiError;
+
+    if(!result||!Array.isArray(result.data)){
+      throw new Error("Steadfast থেকে সঠিক Response পাওয়া যায়নি।");
+    }
+
+    let success=0;
+    let failed=0;
+    const successfulIds=[];
+
+    for(const item of result.data){
+      if(item.status!=="success"||!item.consignment_id){
+        failed++;
+        continue;
+      }
+
+      const order=selected.find(
+        o=>o.order_number===item.invoice
+      );
+
+      if(!order){
+        failed++;
+        continue;
+      }
+
+      const {error:updateError}=await supabase
+        .from("orders")
+        .update({
+          status:"sent",
+          shipped_at:new Date().toISOString(),
+          courier_tracking_id:item.tracking_code||null
+        })
+        .eq("id",order.id)
+        .eq("status","pending");
+
+      if(updateError){
+        failed++;
+      }else{
+        success++;
+        successfulIds.push(order.id);
+      }
+    }
+
+    setSelectedOrders(prev=>
+      prev.filter(id=>!successfulIds.includes(id))
+    );
+
+    await loadData();
+
+    alert(
+      "Steadfast Bulk Send সম্পন্ন।\n"+
+      "সফল: "+success+"\n"+
+      "ব্যর্থ: "+failed
+    );
+
+  }catch(err){
+    setError(err.message||"Bulk Send করা যায়নি।");
+  }
+
+  setSending(false);
+}
+
 
  async function markBought(id){
   const {error}=await supabase.from("order_items").update({is_procured:true}).eq("id",id);
