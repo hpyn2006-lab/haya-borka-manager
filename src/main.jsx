@@ -767,7 +767,18 @@ const topProducts=Object.values(productMap)
   </form>
  </div></>;
 
- const nav=["Dashboard","New Order","Orders","Factory Purchase","Accounts & Profit","Customers"];
+ const nav=[
+  "Dashboard",
+  "New Order",
+  "Orders",
+  "Steadfast",
+  "Delivery",
+  "Pending Return",
+  "Return",
+  "Factory Purchase",
+  "Accounts & Profit",
+  "Customers"
+];
 
  return <><style>{css}</style>
  <header className="header"><div><div className="brand">HAYA BORKA MANAGER</div><div className="sub">Haya Borka House • Admin Panel</div></div><button className="btn dark" onClick={logout}>Logout</button></header>
