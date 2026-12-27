@@ -565,7 +565,7 @@ async function updateStatus(id,status){
 }
 
 async function sendBulkToSteadfast(){
-  alert("Button Click কাজ করছে");
+  
   if(selectedOrders.length===0){
     alert("আগে অর্ডার নির্বাচন করো।");
     return;
@@ -628,7 +628,7 @@ async function sendBulkToSteadfast(){
         cod_amount:Number(order.sale_total)||0
       };
     });
-    alert("Steadfast API কল করার প্রস্তুতি নিচ্ছে");
+    
     const {data:result,error:apiError}=await supabase.functions.invoke(
       "swift-processor",
       {body:{data}}
