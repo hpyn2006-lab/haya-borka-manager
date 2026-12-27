@@ -1090,12 +1090,36 @@ const topProducts=Object.values(productMap)
     </form>}
    </>}
 
-   {page==="Orders"&&<>
-    <h2>সকল অর্ডার</h2>
-    <div className="panel tablewrap"><table><thead><tr><th>Order</th><th>তারিখ</th><th>বিক্রয়</th><th>Status</th><th>পরিবর্তন</th></tr></thead><tbody>
-     {orders.map(o=><tr key={o.id}><td>{o.order_number}</td><td>{o.order_date}</td><td>৳{o.sale_total}</td><td>{o.status}</td><td><select value={o.status} onChange={e=>updateStatus(o.id,e.target.value)}><option value="pending">Pending</option><option value="sent">Sent</option><option value="delivered">Delivered</option><option value="returned">Returned</option><option value="cancelled">Cancelled</option></select></td></tr>)}
-    </tbody></table></div>
-   </>}
+   
+{page==="Orders"&&<>
+  <h2>নতুন অর্ডার — কুরিয়ারে পাঠানোর অপেক্ষায়</h2>
+  <div className="panel tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>তারিখ</th>
+      <th>বিক্রয়</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+    <tbody>
+     {orders.filter(o=>o.status==="pending").map(o=>
+      <tr key={o.id}>
+       <td>{o.order_number}</td>
+       <td>{o.order_date}</td>
+       <td>৳{o.sale_total}</td>
+       <td>কুরিয়ারে পাঠানো হয়নি</td>
+      </tr>
+     )}
+    </tbody>
+   </table>
+   {orders.filter(o=>o.status==="pending").length===0&&
+    <p>নতুন কোনো অর্ডার নেই।</p>
+   }
+  </div>
+</>}
+
 
    {page==="Factory Purchase"&&<>
     <h2>Factory Purchase List</h2>
