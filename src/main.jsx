@@ -194,6 +194,9 @@ function App(){
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  const [page,setPage]=useState("Dashboard");
+  const [dateFilter,setDateFilter]=useState("today");
+const [customStart,setCustomStart]=useState("");
+const [customEnd,setCustomEnd]=useState("");
  const [orders,setOrders]=useState([]);
  const [items,setItems]=useState([]);
  const [customers,setCustomers]=useState([]);
@@ -343,7 +346,68 @@ if(ie)throw ie;
   const k=[i.design_code,i.color,i.size].join(" / ");
   grouped[k]=(grouped[k]||0)+Number(i.quantity||0);
  });
+const dateKey=(value)=>{
+  if(!value)return "";
+  const d=new Date(value);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
 
+const now=new Date();
+let rangeStart="";
+let rangeEnd=dateKey(now);
+
+if(dateFilter==="today"){
+  rangeStart=dateKey(now);
+}
+else if(dateFilter==="month"){
+  rangeStart=dateKey(new Date(now.getFullYear(),now.getMonth(),1));
+}
+else if(dateFilter==="lastMonth"){
+  rangeStart=dateKey(new Date(now.getFullYear(),now.getMonth()-1,1));
+  rangeEnd=dateKey(new Date(now.getFullYear(),now.getMonth(),0));
+}
+else if(dateFilter==="year"){
+  rangeStart=dateKey(new Date(now.getFullYear(),0,1));
+}
+else if(dateFilter==="custom"){
+  rangeStart=customStart;
+  rangeEnd=customEnd || dateKey(now);
+}
+
+const inRange=(value)=>{
+  if(dateFilter==="custom"&&(!customStart||!customEnd))return false;
+  if(dateFilter==="custom"&&customStart>customEnd)return false;
+
+  const d=dateKey(value);
+  return d && d>=rangeStart && d<=rangeEnd;
+};
+const dashboardDelivered=orders.filter(o=>
+  o.status==="delivered" && inRange(o.delivered_at)
+);
+
+const dashboardReturned=orders.filter(o=>
+  o.status==="returned" && inRange(o.returned_at)
+);
+
+const dashboardSales=dashboardDelivered.reduce((s,o)=>
+  s+Number(o.sale_total||0),0
+);
+
+const dashboardCogs=dashboardDelivered.reduce((s,o)=>
+  s+items.filter(i=>i.order_id===o.id).reduce((a,i)=>
+    a+Number(i.unit_cost||0)*Number(i.quantity||0),0
+  ),0
+);
+
+const dashboardDeliveredCost=dashboardDelivered.reduce((s,o)=>
+  s+Number(o.courier_cost||0)+Number(o.packaging_cost||0)+Number(o.other_cost||0),0
+);
+
+const dashboardReturnedCost=dashboardReturned.reduce((s,o)=>
+  s+Number(o.courier_cost||0),0
+);
+
+const dashboardProfit=dashboardSales-dashboardCogs-dashboardDeliveredCost-dashboardReturnedCost;
  if(loading)return <><style>{css}</style><div className="main">লোড হচ্ছে...</div></>;
 
  if(!session)return <><style>{css}</style><div className="login">
@@ -367,16 +431,90 @@ if(ie)throw ie;
    {error&&<div className="message">{error}</div>}
 
    {page==="Dashboard"&&<>
-    <h2>Dashboard</h2>
-    <div className="cards">
-     <div className="card"><small>মোট অর্ডার</small><div className="number">{orders.length}</div></div>
-     <div className="card"><small>Pending</small><div className="number">{orders.filter(o=>o.status==="pending").length}</div></div>
-     <div className="card"><small>Sent</small><div className="number">{orders.filter(o=>o.status==="sent").length}</div></div>
-     <div className="card"><small>Delivered</small><div className="number">{delivered.length}</div></div>
-     <div className="card"><small>Returned</small><div className="number">{orders.filter(o=>o.status==="returned").length}</div></div>
-     <div className="card"><small>Delivered Sales</small><div className="number">৳{sales.toLocaleString()}</div></div>
+  <h2>Dashboard</h2>
+
+  <div className="panel">
+   <h3>তারিখ অনুযায়ী হিসাব</h3>
+
+   <div className="field">
+    <label>সময় নির্বাচন করো</label>
+    <select value={dateFilter} onChange={e=>setDateFilter(e.target.value)}>
+     <option value="today">আজকের হিসাব</option>
+     <option value="month">চলতি মাস</option>
+     <option value="lastMonth">গত মাস</option>
+     <option value="year">চলতি বছর</option>
+     <option value="custom">Custom Date</option>
+    </select>
+   </div>
+
+   {dateFilter==="custom"&&<>
+    <div className="formgrid">
+     <div className="field">
+      <label>শুরুর তারিখ</label>
+      <input type="date" value={customStart}
+       onChange={e=>setCustomStart(e.target.value)}/>
+     </div>
+     <div className="field">
+      <label>শেষ তারিখ</label>
+      <input type="date" value={customEnd}
+       onChange={e=>setCustomEnd(e.target.value)}/>
+     </div>
     </div>
    </>}
+  </div>
+
+  <div className="cards">
+   <div className="card">
+    <small>মোট অর্ডার</small>
+    <div className="number">{orders.length}</div>
+   </div>
+
+   <div className="card">
+    <small>Pending</small>
+    <div className="number">{orders.filter(o=>o.status==="pending").length}</div>
+   </div>
+
+   <div className="card">
+    <small>Sent</small>
+    <div className="number">{orders.filter(o=>o.status==="sent").length}</div>
+   </div>
+
+   <div className="card">
+    <small>Delivered (নির্বাচিত সময়)</small>
+    <div className="number">{dashboardDelivered.length}</div>
+   </div>
+
+   <div className="card">
+    <small>Returned (নির্বাচিত সময়)</small>
+    <div className="number">{dashboardReturned.length}</div>
+   </div>
+
+   <div className="card">
+    <small>Delivered Sales</small>
+    <div className="number">৳{dashboardSales.toLocaleString()}</div>
+   </div>
+
+   <div className="card">
+    <small>পণ্যের ক্রয়মূল্য</small>
+    <div className="number">৳{dashboardCogs.toLocaleString()}</div>
+   </div>
+
+   <div className="card">
+    <small>Delivered কুরিয়ার ও অন্যান্য খরচ</small>
+    <div className="number">৳{dashboardDeliveredCost.toLocaleString()}</div>
+   </div>
+
+   <div className="card">
+    <small>Returned কুরিয়ার খরচ</small>
+    <div className="number">৳{dashboardReturnedCost.toLocaleString()}</div>
+   </div>
+
+   <div className="card">
+    <small>মোট লাভ</small>
+    <div className="number">৳{dashboardProfit.toLocaleString()}</div>
+   </div>
+  </div>
+ </>}
 
    {page==="New Order"&&<>
     <h2>WhatsApp Order Paste</h2>
