@@ -435,15 +435,37 @@ const [customEnd,setCustomEnd]=useState("");
   try{
    if(!form.name||!form.phone)throw new Error("নাম ও ফোন নম্বর প্রয়োজন।");
 
-   const {data:customer,error:ce}=await supabase.from("customers").insert({
- name:form.name,
- phone:form.phone,
- district:form.district,
- thana:form.thana,
- village:form.village,
- address:form.address || [form.district,form.thana,form.village].filter(Boolean).join(", ")
-}).select().single();
-if(ce)throw ce;
+   const {data:allCustomers,error:customerError}=await supabase
+  .from("customers")
+  .select("*");
+
+if(customerError)throw customerError;
+
+const cleanPhone=value=>String(value||"").replace(/\D/g,"");
+
+let customer=allCustomers.find(
+  c=>cleanPhone(c.phone)===cleanPhone(form.phone)
+);
+
+if(!customer){
+  const {data:newCustomer,error:ce}=await supabase
+    .from("customers")
+    .insert({
+      name:form.name,
+      phone:form.phone,
+      district:form.district,
+      thana:form.thana,
+      village:form.village,
+      address:form.address || [
+        form.district,form.thana,form.village
+      ].filter(Boolean).join(", ")
+    })
+    .select()
+    .single();
+
+  if(ce)throw ce;
+  customer=newCustomer;
+}
 
    const {data:order,error:oe}=await supabase.from("orders").insert({
     customer_id:customer.id,
