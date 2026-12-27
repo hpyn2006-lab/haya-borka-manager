@@ -675,7 +675,16 @@ for(let i=5;i>=0;i--){
     sales:monthSales
   });
 }
+const dailyMax=Math.max(
+  1,
+  ...dailyChartData.map(d=>d.sales),
+  ...dailyChartData.map(d=>d.profit)
+);
 
+const monthlyMax=Math.max(
+  1,
+  ...monthlyChartData.map(d=>d.sales)
+);
   if(loading)return <><style>{css}</style><div className="main">লোড হচ্ছে...</div></>;
 
  if(!session)return <><style>{css}</style><div className="login">
