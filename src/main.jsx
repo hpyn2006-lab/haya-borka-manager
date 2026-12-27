@@ -707,14 +707,22 @@ const monthlyMax=Math.max(
   <main className="main">
    {error&&<div className="message">{error}</div>}
 
-   {page==="Dashboard"&&<>
-  <h2>Dashboard</h2>
+   
+{page==="Dashboard"&&<>
+ <div className="dashboard">
 
+  {/* HEADER BANNER */}
+  <div className="dashboard-banner">
+   <h2>HAYA BORKA HOUSE</h2>
+   <p>Premium Collection | Business Dashboard</p>
+   <p style={{marginTop:12}}>স্বাগতম! আপনার ব্যবসার আজকের হিসাব দেখুন।</p>
+  </div>
+
+  {/* DATE FILTER */}
   <div className="panel">
-   <h3>তারিখ অনুযায়ী হিসাব</h3>
-
+   <h3>📅 তারিখ অনুযায়ী হিসাব</h3>
    <div className="field">
-    <label>সময় নির্বাচন করো</label>
+    <label>সময় নির্বাচন</label>
     <select value={dateFilter} onChange={e=>setDateFilter(e.target.value)}>
      <option value="today">আজকের হিসাব</option>
      <option value="month">চলতি মাস</option>
@@ -728,70 +736,164 @@ const monthlyMax=Math.max(
     <div className="formgrid">
      <div className="field">
       <label>শুরুর তারিখ</label>
-      <input type="date" value={customStart}
-       onChange={e=>setCustomStart(e.target.value)}/>
+      <input type="date" value={customStart} onChange={e=>setCustomStart(e.target.value)}/>
      </div>
      <div className="field">
       <label>শেষ তারিখ</label>
-      <input type="date" value={customEnd}
-       onChange={e=>setCustomEnd(e.target.value)}/>
+      <input type="date" value={customEnd} onChange={e=>setCustomEnd(e.target.value)}/>
      </div>
     </div>
    </>}
   </div>
 
+  {/* ORDER SUMMARY */}
+  <h3 style={{color:"#f3d17e"}}>Business Overview</h3>
   <div className="cards">
    <div className="card">
     <small>মোট অর্ডার</small>
     <div className="number">{orders.length}</div>
    </div>
-
    <div className="card">
     <small>Pending</small>
     <div className="number">{orders.filter(o=>o.status==="pending").length}</div>
    </div>
-
    <div className="card">
     <small>Sent</small>
     <div className="number">{orders.filter(o=>o.status==="sent").length}</div>
    </div>
-
    <div className="card">
-    <small>Delivered (নির্বাচিত সময়)</small>
+    <small>Delivered</small>
     <div className="number">{dashboardDelivered.length}</div>
    </div>
-
    <div className="card">
-    <small>Returned (নির্বাচিত সময়)</small>
+    <small>Returned</small>
     <div className="number">{dashboardReturned.length}</div>
    </div>
+  </div>
 
+  {/* FINANCIAL SUMMARY */}
+  <h3 style={{color:"#f3d17e"}}>Financial Summary</h3>
+  <div className="cards">
    <div className="card">
     <small>Delivered Sales</small>
     <div className="number">৳{dashboardSales.toLocaleString()}</div>
    </div>
-
    <div className="card">
     <small>পণ্যের ক্রয়মূল্য</small>
     <div className="number">৳{dashboardCogs.toLocaleString()}</div>
    </div>
-
    <div className="card">
-    <small>Delivered কুরিয়ার ও অন্যান্য খরচ</small>
+    <small>Delivered খরচ</small>
     <div className="number">৳{dashboardDeliveredCost.toLocaleString()}</div>
    </div>
-
    <div className="card">
     <small>Returned কুরিয়ার খরচ</small>
     <div className="number">৳{dashboardReturnedCost.toLocaleString()}</div>
    </div>
-
-   <div className="card">
+   <div className="card profit-highlight">
     <small>মোট লাভ</small>
-    <div className="number">৳{dashboardProfit.toLocaleString()}</div>
+    <strong>৳{dashboardProfit.toLocaleString()}</strong>
    </div>
   </div>
- </>}
+
+  {/* DAILY SALES & PROFIT */}
+  <div className="chart-grid">
+   <div className="chart-panel">
+    <h3>Daily Sales & Profit</h3>
+    <div style={{display:"flex",gap:15,fontSize:12,marginBottom:15}}>
+     <span style={{color:"#e8bd54"}}>■ Sales</span>
+     <span style={{color:"#8fc99b"}}>■ Profit</span>
+    </div>
+
+    {dailyChartData.length===0?
+     <p className="muted">এই সময়ে কোনো Delivered অর্ডার নেই।</p>:
+     <div style={{display:"flex",alignItems:"end",gap:10,height:190,overflowX:"auto",paddingTop:10}}>
+      {dailyChartData.map(d=>
+       <div key={d.date} style={{minWidth:42,flex:1,textAlign:"center",height:"100%",display:"flex",flexDirection:"column",justifyContent:"end"}}>
+        <div style={{display:"flex",alignItems:"end",justifyContent:"center",gap:4,height:155}}>
+         <div title={"Sales ৳"+d.sales} style={{width:13,height:Math.max(3,d.sales/dailyMax*145),background:"#e8bd54",borderRadius:"4px 4px 0 0"}}/>
+         <div title={"Profit ৳"+d.profit} style={{width:13,height:Math.max(3,Math.max(0,d.profit)/dailyMax*145),background:"#8fc99b",borderRadius:"4px 4px 0 0"}}/>
+        </div>
+        <small style={{color:"#e8d8b5",fontSize:10,marginTop:7}}>{d.label}</small>
+       </div>
+      )}
+     </div>
+    }
+   </div>
+
+   {/* MONTHLY SALES */}
+   <div className="chart-panel">
+    <h3>Monthly Sales Comparison</h3>
+    {monthlyChartData.every(d=>d.sales===0)?
+     <p className="muted">এখনো কোনো Delivered বিক্রয় নেই।</p>:
+     <div style={{display:"flex",alignItems:"end",gap:10,height:190,overflowX:"auto",paddingTop:10}}>
+      {monthlyChartData.map((d,i)=>
+       <div key={i} style={{minWidth:35,flex:1,textAlign:"center",height:"100%",display:"flex",flexDirection:"column",justifyContent:"end"}}>
+        <div title={"৳"+d.sales.toLocaleString()} style={{width:"100%",height:Math.max(3,d.sales/monthlyMax*145),background:"linear-gradient(#f6d77f,#a98032)",borderRadius:"5px 5px 0 0"}}/>
+        <small style={{color:"#e8d8b5",fontSize:11,marginTop:7}}>{d.label}</small>
+       </div>
+      )}
+     </div>
+    }
+   </div>
+  </div>
+
+  {/* KEY SUMMARY */}
+  <div className="chart-panel" style={{marginTop:15}}>
+   <h3>Key Summary</h3>
+   <div className="summary-grid">
+    <div className="summary-item">
+     <small>মোট বিক্রয়</small>
+     <strong>৳{dashboardSales.toLocaleString()}</strong>
+    </div>
+    <div className="summary-item">
+     <small>পণ্য ক্রয়মূল্য</small>
+     <strong>৳{dashboardCogs.toLocaleString()}</strong>
+    </div>
+    <div className="summary-item">
+     <small>মোট খরচ</small>
+     <strong>৳{(dashboardDeliveredCost+dashboardReturnedCost).toLocaleString()}</strong>
+    </div>
+    <div className="summary-item">
+     <small>নিট লাভ</small>
+     <strong>৳{dashboardProfit.toLocaleString()}</strong>
+    </div>
+   </div>
+  </div>
+
+  {/* RECENT ORDERS */}
+  <div className="chart-panel" style={{marginTop:15}}>
+   <h3>Recent Orders</h3>
+   <div className="tablewrap">
+    <table>
+     <thead>
+      <tr>
+       <th>Order No.</th>
+       <th>Date</th>
+       <th>Sales</th>
+       <th>Status</th>
+      </tr>
+     </thead>
+     <tbody>
+      {orders.slice(0,8).length===0?
+       <tr><td colSpan="4">কোনো অর্ডার নেই</td></tr>:
+       orders.slice(0,8).map(o=>
+        <tr key={o.id}>
+         <td>{o.order_number}</td>
+         <td>{o.order_date}</td>
+         <td>৳{Number(o.sale_total||0).toLocaleString()}</td>
+         <td>{o.status}</td>
+        </tr>
+       )
+      }
+     </tbody>
+    </table>
+   </div>
+  </div>
+
+ </div>
+</>}
+
 
    {page==="New Order"&&<>
     <h2>WhatsApp Order Paste</h2>
