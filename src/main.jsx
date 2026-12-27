@@ -660,7 +660,6 @@ async function sendBulkToSteadfast(){
 
       const {error:updateError}=await supabase
         .from("orders")
-        .update({
          .update({
   status:"sent",
   shipped_at:new Date().toISOString(),
