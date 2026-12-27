@@ -661,10 +661,13 @@ async function sendBulkToSteadfast(){
       const {error:updateError}=await supabase
         .from("orders")
         .update({
-          status:"sent",
-          shipped_at:new Date().toISOString(),
-          courier_tracking_id:item.tracking_code||null
-        })
+         .update({
+  status:"sent",
+  shipped_at:new Date().toISOString(),
+  courier_tracking_id:item.tracking_code||null,
+  courier_consignment_id:item.consignment_id,
+  courier_tracking_link:item.tracking_link||null
+})
         .eq("id",order.id)
         .eq("status","pending");
 
