@@ -288,7 +288,13 @@ const itemsToSave = (form.items || [{
   color:item.color,
   size:item.size,
   quantity:Number(item.quantity)||1,
-  unit_cost:Number(form.unit_cost)||0,
+  unit_cost:
+  item.product_type==="borka" ? 700 :
+  item.product_type==="hijab" ? 200 :
+  item.design_code==="Nikab" ? 100 :
+  item.design_code==="Sunglass" ? 150 :
+  item.design_code==="Mask" ? 15 :
+  Number(form.unit_cost)||0,
   line_sale_amount:0,
   is_procured:false
 }));
