@@ -1418,13 +1418,40 @@ const topProducts=Object.values(productMap)
   </div>
 </>}
 
-
 {page==="Steadfast"&&<>
   <h2>Steadfast — কুরিয়ারে পাঠানো পার্সেল</h2>
+  <div className="panel">
+    <button
+      className="btn"
+      style={{background:"#b00020",color:"#fff"}}
+      onClick={deleteSelectedOrders}
+      disabled={busy||selectedDeleteOrders.length===0}
+    >
+      নির্বাচিত পার্সেল ডিলিট ({selectedDeleteOrders.length})
+    </button>
+  </div>
+
   <div className="panel tablewrap">
    <table>
     <thead>
      <tr>
+      <th>
+       <input
+        type="checkbox"
+        style={{width:"18px"}}
+        checked={
+          orders.filter(o=>o.status==="sent").length>0 &&
+          orders.filter(o=>o.status==="sent").every(o=>selectedDeleteOrders.includes(o.id))
+        }
+        onChange={e=>
+          setSelectedDeleteOrders(prev=>
+            e.target.checked
+              ? [...new Set([...prev,...orders.filter(o=>o.status==="sent").map(o=>o.id)])]
+              : prev.filter(id=>!orders.some(o=>o.id===id&&o.status==="sent"))
+          )
+        }
+       />
+      </th>
       <th>Order</th>
       <th>তারিখ</th>
       <th>বিক্রয়</th>
@@ -1435,6 +1462,20 @@ const topProducts=Object.values(productMap)
     <tbody>
      {orders.filter(o=>o.status==="sent").map(o=>
       <tr key={o.id}>
+       <td>
+        <input
+         type="checkbox"
+         style={{width:"18px"}}
+         checked={selectedDeleteOrders.includes(o.id)}
+         onChange={e=>
+          setSelectedDeleteOrders(prev=>
+            e.target.checked
+              ? [...new Set([...prev,o.id])]
+              : prev.filter(id=>id!==o.id)
+          )
+         }
+        />
+       </td>
        <td>{o.order_number}</td>
        <td>{o.order_date}</td>
        <td>৳{o.sale_total}</td>
