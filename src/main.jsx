@@ -415,6 +415,65 @@ const [customEnd,setCustomEnd]=useState("");
   setOrders(o.data||[]);setItems(i.data||[]);setCustomers(c.data||[]);
  }
 
+  async function syncSteadfastStatuses() {
+  setBusy(true);
+
+  try {
+    const { data: parcels, error } = await supabase
+      .from("orders")
+      .select("id, courier_consignment_id, status")
+      .eq("status", "sent")
+      .not("courier_consignment_id", "is", null);
+
+    if (error) throw error;
+
+    if (!parcels || parcels.length === 0) {
+      alert("সিঙ্ক করার মতো কোনো পার্সেল নেই।");
+      return;
+    }
+
+    let updated = 0;
+    let failed = 0;
+
+    for (const parcel of parcels) {
+      try {
+        const { data, error: apiError } =
+          await supabase.functions.invoke("steadfast-sync", {
+            body: {
+              consignment_id: parcel.courier_consignment_id
+            }
+          });
+
+        if (apiError) throw apiError;
+
+        if (data?.delivery_status === "delivered") {
+          const { error: updateError } = await supabase
+            .from("orders")
+            .update({ status: "delivered" })
+            .eq("id", parcel.id);
+
+          if (updateError) throw updateError;
+          updated++;
+        }
+
+      } catch (err) {
+        failed++;
+      }
+    }
+
+    await loadData();
+
+    alert(
+      "সিঙ্ক সম্পন্ন!\nআপডেট: " + updated +
+      "\nসমস্যা: " + failed
+    );
+
+  } catch (error) {
+    alert("সিঙ্ক ব্যর্থ: " + error.message);
+  } finally {
+    setBusy(false);
+  }
+}
  async function login(e){
   e.preventDefault();setBusy(true);setError("");
   const {error}=await supabase.auth.signInWithPassword({email,password});
@@ -1427,6 +1486,14 @@ const topProducts=Object.values(productMap)
       onClick={deleteSelectedOrders}
       disabled={busy||selectedDeleteOrders.length===0}
     >
+     <button
+  className="btn"
+  style={{background:"#087f5b",color:"#fff",marginRight:"10px"}}
+  onClick={syncSteadfastStatuses}
+  disabled={busy}
+>
+  Steadfast Status Sync
+</button>
       নির্বাচিত পার্সেল ডিলিট ({selectedDeleteOrders.length})
     </button>
   </div>
