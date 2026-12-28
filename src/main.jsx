@@ -1480,12 +1480,25 @@ const topProducts=Object.values(productMap)
 {page==="Steadfast"&&<>
   <h2>Steadfast — কুরিয়ারে পাঠানো পার্সেল</h2>
   <div className="panel">
-    <button
-      className="btn"
-      style={{background:"#b00020",color:"#fff"}}
-      onClick={deleteSelectedOrders}
-      disabled={busy||selectedDeleteOrders.length===0}
-    >
+    <div className="panel">
+  <button
+    className="btn"
+    style={{background:"#087f5b",color:"#fff",marginRight:"10px"}}
+    onClick={syncSteadfastStatuses}
+    disabled={busy}
+  >
+    Steadfast Status Sync
+  </button>
+
+  <button
+    className="btn"
+    style={{background:"#b00020",color:"#fff"}}
+    onClick={deleteSelectedOrders}
+    disabled={busy||selectedDeleteOrders.length===0}
+  >
+    নির্বাচিত পার্সেল ডিলিট ({selectedDeleteOrders.length})
+  </button>
+</div>
      <button
   className="btn"
   style={{background:"#087f5b",color:"#fff",marginRight:"10px"}}
