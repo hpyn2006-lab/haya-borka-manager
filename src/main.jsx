@@ -699,14 +699,29 @@ async function sendBulkToSteadfast(){
 
   setSending(false);
 }
+
 async function deleteSelectedOrders(){
-  if(selectedDeleteOrders.length===0){
+  const allowedStatus=
+    page==="Orders"?"pending":
+    page==="Steadfast"?"sent":null;
+
+  if(!allowedStatus){
+    alert("এই পেজ থেকে ডিলিট করা যাবে না।");
+    return;
+  }
+
+  const selected=orders.filter(o=>
+    selectedDeleteOrders.includes(o.id)&&
+    o.status===allowedStatus
+  );
+
+  if(selected.length===0){
     alert("আগে অর্ডার নির্বাচন করো।");
     return;
   }
 
   const confirmed=window.confirm(
-    "নির্বাচিত "+selectedDeleteOrders.length+
+    "নির্বাচিত "+selected.length+
     "টি অর্ডার ও সংশ্লিষ্ট পণ্যের তথ্য স্থায়ীভাবে ডিলিট করতে চাও?"
   );
 
@@ -716,15 +731,6 @@ async function deleteSelectedOrders(){
   setError("");
 
   try{
-    const selected=orders.filter(o=>
-      selectedDeleteOrders.includes(o.id)&&
-      ["pending","sent"].includes(o.status)
-    );
-
-    if(selected.length===0){
-      throw new Error("ডিলিট করার মতো অর্ডার পাওয়া যায়নি।");
-    }
-
     const ids=selected.map(o=>o.id);
 
     const {error:itemError}=await supabase
@@ -737,11 +743,19 @@ async function deleteSelectedOrders(){
     const {error:orderError}=await supabase
       .from("orders")
       .delete()
-      .in("id",ids);
+      .in("id",ids)
+      .eq("status",allowedStatus);
 
     if(orderError)throw orderError;
 
-    setSelectedDeleteOrders([]);
+    setSelectedDeleteOrders(prev=>
+      prev.filter(id=>!ids.includes(id))
+    );
+
+    setSelectedOrders(prev=>
+      prev.filter(id=>!ids.includes(id))
+    );
+
     await loadData();
 
     alert(ids.length+"টি অর্ডার ডিলিট হয়েছে।");
@@ -1302,11 +1316,36 @@ const topProducts=Object.values(productMap)
       >
         নির্বাচন বাতিল
       </button>
+      <button
+  className="btn"
+  style={{background:"#b00020",color:"#fff"}}
+  onClick={deleteSelectedOrders}
+  disabled={busy||selectedDeleteOrders.length===0}
+>
+  নির্বাচিত অর্ডার ডিলিট ({selectedDeleteOrders.length})
+</button>
     </div>
   </div>
 
   <div className="panel tablewrap">
    <table>
+     <th>
+  <input
+    type="checkbox"
+    style={{width:"18px"}}
+    checked={
+      orders.filter(o=>o.status==="pending").length>0 &&
+      orders.filter(o=>o.status==="pending").every(o=>selectedDeleteOrders.includes(o.id))
+    }
+    onChange={e=>
+      setSelectedDeleteOrders(
+        e.target.checked
+          ? orders.filter(o=>o.status==="pending").map(o=>o.id)
+          : []
+      )
+    }
+  />
+</th>
     <thead>
      <tr>
       <th>
@@ -1336,6 +1375,20 @@ const topProducts=Object.values(productMap)
     <tbody>
      {orders.filter(o=>o.status==="pending").map(o=>
       <tr key={o.id}>
+        <td>
+  <input
+    type="checkbox"
+    style={{width:"18px"}}
+    checked={selectedDeleteOrders.includes(o.id)}
+    onChange={e=>
+      setSelectedDeleteOrders(prev=>
+        e.target.checked
+          ? [...prev,o.id]
+          : prev.filter(id=>id!==o.id)
+      )
+    }
+  />
+</td>
        <td>
         <input
          type="checkbox"
@@ -1399,10 +1452,42 @@ const topProducts=Object.values(productMap)
 
 {page==="Delivery"&&<>
   <h2>Delivery — সফলভাবে ডেলিভারি হয়েছে</h2>
+  <div className="panel">
+  <button
+    className="btn"
+    style={{background:"#b00020",color:"#fff"}}
+    onClick={deleteSelectedOrders}
+    disabled={busy||selectedDeleteOrders.length===0}
+  >
+    নির্বাচিত পার্সেল ডিলিট ({selectedDeleteOrders.length})
+  </button>
+</div>
   <div className="panel tablewrap">
    <table>
     <thead>
      <tr>
+       <th>
+  <input
+    type="checkbox"
+    style={{width:"18px"}}
+    checked={
+      orders.filter(o=>o.status==="sent").length>0 &&
+      orders.filter(o=>o.status==="sent").every(o=>selectedDeleteOrders.includes(o.id))
+    }
+    onChange={e=>
+      setSelectedDeleteOrders(prev=>
+        e.target.checked
+          ? [...new Set([
+              ...prev,
+              ...orders.filter(o=>o.status==="sent").map(o=>o.id)
+            ])]
+          : prev.filter(id=>
+              !orders.some(o=>o.id===id&&o.status==="sent")
+            )
+      )
+    }
+  />
+</th>
       <th>Order</th>
       <th>অর্ডারের তারিখ</th>
       <th>ডেলিভারির তারিখ</th>
@@ -1413,6 +1498,20 @@ const topProducts=Object.values(productMap)
     <tbody>
      {orders.filter(o=>o.status==="delivered").map(o=>
       <tr key={o.id}>
+        <td>
+  <input
+    type="checkbox"
+    style={{width:"18px"}}
+    checked={selectedDeleteOrders.includes(o.id)}
+    onChange={e=>
+      setSelectedDeleteOrders(prev=>
+        e.target.checked
+          ? [...new Set([...prev,o.id])]
+          : prev.filter(id=>id!==o.id)
+      )
+    }
+  />
+</td>
        <td>{o.order_number}</td>
        <td>{o.order_date}</td>
        <td>{o.delivered_at?new Date(o.delivered_at).toLocaleDateString("bn-BD"):"-"}</td>
