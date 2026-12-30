@@ -251,7 +251,7 @@ function parseOrder(raw){
 
   const size = get(/^(?:সাইজ|size)\s*[-:：]?\s*(\d+)/im);
 
-  const product = raw.match(/^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(?:[ \t]+.*)?$/m);
+  const product = raw.match(/^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(?=[ \t,+]|$)/im);
 
   const comboMatch = raw.match(/combo\s*\d+\s*[-–]\s*(\d+)\s*set/i);
   const quantityMatch = raw.match(/(\d+)\s*(?:set|pc|pcs)\b/i);
@@ -315,33 +315,68 @@ function parseOrder(raw){
     ? Number(hijabQtyMatch[1])
     : borkaQty;
 
-  if(isCombo){
-    items.push(
-      {product_type:"borka", design_code:code, color:color, size:size || "52", quantity:comboQty},
-      {product_type:"hijab", design_code:"Hijab", color:hijabColor, size:"", quantity:comboQty},
-      {product_type:"other", design_code:"Nikab", color:"", size:"", quantity:comboQty},
-      {product_type:"other", design_code:"Sunglass", color:"", size:"", quantity:comboQty},
-      {product_type:"other", design_code:"Mask", color:"", size:"", quantity:comboQty}
-    );
-  } else {
+  
+const hasNikab = /(?:nikab|নিকাব)/i.test(raw);
+const hasSunglass = /(?:sunglass|সানগ্লাস|চশমা)/i.test(raw);
+const hasMask = /(?:mask|মাস্ক|মক্স)/i.test(raw);
+
+if(isCombo){
+  items.push(
+    {product_type:"borka", design_code:code, color:color, size:size || "52", quantity:comboQty},
+    {product_type:"hijab", design_code:"Hijab", color:hijabColor, size:"", quantity:comboQty},
+    {product_type:"other", design_code:"Nikab", color:"", size:"", quantity:comboQty},
+    {product_type:"other", design_code:"Sunglass", color:"", size:"", quantity:comboQty},
+    {product_type:"other", design_code:"Mask", color:"", size:"", quantity:comboQty}
+  );
+} else {
+  items.push({
+    product_type:"borka",
+    design_code:code,
+    color:color,
+    size:size || "52",
+    quantity:borkaQty
+  });
+
+  if(hasHijab){
     items.push({
-      product_type:"borka",
-      design_code:code,
-      color:color,
-      size:size || "52",
+      product_type:"hijab",
+      design_code:"Hijab",
+      color:hijabColor,
+      size:"",
+      quantity:hijabQty
+    });
+  }
+
+  if(hasNikab){
+    items.push({
+      product_type:"other",
+      design_code:"Nikab",
+      color:"",
+      size:"",
       quantity:borkaQty
     });
-
-    if(hasHijab){
-      items.push({
-        product_type:"hijab",
-        design_code:"Hijab",
-        color:hijabColor,
-        size:"",
-        quantity:hijabQty
-      });
-    }
   }
+
+  if(hasSunglass){
+    items.push({
+      product_type:"other",
+      design_code:"Sunglass",
+      color:"",
+      size:"",
+      quantity:borkaQty
+    });
+  }
+
+  if(hasMask){
+    items.push({
+      product_type:"other",
+      design_code:"Mask",
+      color:"",
+      size:"",
+      quantity:borkaQty
+    });
+  }
+}
 
   const finalItems = items.map(item => ({
     ...item,
