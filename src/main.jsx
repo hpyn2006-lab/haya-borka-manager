@@ -289,93 +289,103 @@ function parseOrder(raw){
 
     const items = [];
 
-  const productLine = raw.match(
-    /^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(.*)$/im
-  );
-
-    const borkaDetails = productLine
-    ? productLine[3].split("+")[0]
-    : "";
-
-  const borkaQtyMatch = borkaDetails.match(
-    /(\d+)\s*(?:pcs?|পিস)/i
-  );
-
-  const borkaQty = isCombo
-    ? comboQty
-    : (borkaQtyMatch ? Number(borkaQtyMatch[1]) : 1);
-
-  const hasHijab = /(?:hijab|হিজাব)/i.test(raw);
-
-  const hijabQtyMatch = raw.match(
-    /(?:hijab|হিজাব)\s*[-:：]?\s*(\d+)\s*(?:pcs?|পিস)?/i
-  );
-
-  const hijabQty = hijabQtyMatch
-    ? Number(hijabQtyMatch[1])
-    : borkaQty;
-
   
-const hasNikab = /(?:nikab|নিকাব)/i.test(raw);
-const hasSunglass = /(?:sunglass|সানগ্লাস|চশমা)/i.test(raw);
-const hasMask = /(?:mask|মাস্ক|মক্স)/i.test(raw);
+const productLines = Array.from(raw.matchAll(
+  /^[ \t]*([A-Z0-9]+)[ \t]*[-–][ \t]*([A-Za-z]+)(.*)$/gim
+));
 
-if(isCombo){
-  items.push(
-    {product_type:"borka", design_code:code, color:color, size:size || "52", quantity:comboQty},
-    {product_type:"hijab", design_code:"Hijab", color:hijabColor, size:"", quantity:comboQty},
-    {product_type:"other", design_code:"Nikab", color:"", size:"", quantity:comboQty},
-    {product_type:"other", design_code:"Sunglass", color:"", size:"", quantity:comboQty},
-    {product_type:"other", design_code:"Mask", color:"", size:"", quantity:comboQty}
+const borkaItems = [];
+
+for (const line of productLines) {
+  const lineCode = line[1];
+  const lineColor = line[2].toLowerCase();
+
+  const sizeMatch = line[3].match(
+    /[-–]\s*(\d+(?:\s*[,،]\s*\d+)*)/
   );
-} else {
-  items.push({
+
+  const sizes = sizeMatch
+    ? sizeMatch[1].split(/[,،]/).map(s => s.trim()).filter(Boolean)
+    : [size || "52"];
+
+  for (const itemSize of sizes) {
+    borkaItems.push({
+      product_type:"borka",
+      design_code:lineCode,
+      color:lineColor,
+      size:itemSize,
+      quantity:isCombo ? comboQty : 1
+    });
+  }
+}
+
+if (borkaItems.length === 0) {
+  borkaItems.push({
     product_type:"borka",
     design_code:code,
     color:color,
     size:size || "52",
+    quantity:isCombo ? comboQty : 1
+  });
+}
+
+const borkaQty = borkaItems.reduce(
+  (sum, item) => sum + item.quantity, 0
+);
+
+const hasHijab = isCombo || /(?:hijab|হিজাব)/i.test(raw);
+const hasNikab = isCombo || /(?:nikab|নিকাব)/i.test(raw);
+const hasSunglass = isCombo || /(?:sunglass|সানগ্লাস|চশমা)/i.test(raw);
+const hasMask = isCombo || /(?:mask|মাস্ক|মক্স)/i.test(raw);
+
+const hijabQtyMatch = raw.match(
+  /(?:hijab|হিজাব)\s*[-:：]?\s*(\d+)\s*(?:pcs?|পিস)?/i
+);
+
+const hijabQty = hijabQtyMatch
+  ? Number(hijabQtyMatch[1])
+  : borkaQty;
+
+items.push(...borkaItems);
+
+if (hasHijab) {
+  items.push({
+    product_type:"hijab",
+    design_code:"Hijab",
+    color:hijabColor,
+    size:"",
+    quantity:hijabQty
+  });
+}
+
+if (hasNikab) {
+  items.push({
+    product_type:"other",
+    design_code:"Nikab",
+    color:"",
+    size:"",
     quantity:borkaQty
   });
+}
 
-  if(hasHijab){
-    items.push({
-      product_type:"hijab",
-      design_code:"Hijab",
-      color:hijabColor,
-      size:"",
-      quantity:hijabQty
-    });
-  }
+if (hasSunglass) {
+  items.push({
+    product_type:"other",
+    design_code:"Sunglass",
+    color:"",
+    size:"",
+    quantity:borkaQty
+  });
+}
 
-  if(hasNikab){
-    items.push({
-      product_type:"other",
-      design_code:"Nikab",
-      color:"",
-      size:"",
-      quantity:borkaQty
-    });
-  }
-
-  if(hasSunglass){
-    items.push({
-      product_type:"other",
-      design_code:"Sunglass",
-      color:"",
-      size:"",
-      quantity:borkaQty
-    });
-  }
-
-  if(hasMask){
-    items.push({
-      product_type:"other",
-      design_code:"Mask",
-      color:"",
-      size:"",
-      quantity:borkaQty
-    });
-  }
+if (hasMask) {
+  items.push({
+    product_type:"other",
+    design_code:"Mask",
+    color:"",
+    size:"",
+    quantity:borkaQty
+  });
 }
 
   const finalItems = items.map(item => ({
